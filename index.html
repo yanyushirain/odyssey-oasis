@@ -1,0 +1,508 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyssey Oasis - Your Positive Mindset Sanctuary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', 'Quicksand', 'Nunito', 'Comic Sans MS', sans-serif;
+            background: linear-gradient(135deg, #e0ebf5 0%, #f7f9fc 100%);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        .candy-shadow {
+            box-shadow: 0 8px 24px rgba(149, 173, 199, 0.35);
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.7),
+                        inset -4px -4px 12px rgba(174, 199, 225, 0.3),
+                        0 6px 15px rgba(149, 173, 199, 0.15);
+            backdrop-filter: blur(1px);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            pointer-events: auto; /* 确保泡泡自身绝对可以接收点击 */
+        }
+        
+        .bubble:hover {
+            transform: scale(1.05);
+        }
+
+
+        .star {
+            position: absolute;
+            pointer-events: none;
+            animation: explode 0.6s ease-out forwards;
+            color: #ffd166;
+            z-index: 40;
+        }
+
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
+        }
+
+
+        /* Wheel Pointer */
+        .wheel-pointer {
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 30px solid #ff7b90;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="text-[#4a6b82] flex flex-col items-center justify-between p-4 md:p-8 min-h-screen">
+
+
+    <div id="bubble-container" class="absolute inset-0 z-30 overflow-hidden pointer-events-none"></div>
+
+
+    <div class="w-full max-w-4xl z-20 flex flex-col items-center gap-6 my-auto text-center pointer-events-none">
+        
+        <header class="flex flex-col items-center gap-2 pointer-events-auto">
+            <h1 class="text-4xl md:text-6xl font-bold text-[#5c8bb0] drop-shadow-sm tracking-wide bg-white/60 px-8 py-3 rounded-3xl candy-shadow border border-white/40">
+                ✨ Odyssey Oasis ✨
+            </h1>
+            <p class="text-lg md:text-xl text-[#7ba4c4] bg-white/40 px-6 py-2 rounded-full border border-white/20 mt-2">
+                Pop a bubble to clear your mind, or spin the wheel for a gentle dose of inner peace.
+            </p>
+        </header>
+
+
+        <main class="relative flex flex-col items-center my-4 w-full">
+            <div class="wheel-pointer absolute -top-4"></div>
+            
+            <div class="relative w-[340px] h-[340px] md:w-[460px] md:h-[460px] rounded-full border-8 border-white bg-white candy-shadow flex items-center justify-center p-1 overflow-hidden pointer-events-auto">
+                <canvas id="wheelCanvas" width="460" height="460" class="w-full h-full rounded-full transition-transform cubic-bezier(0.1, 0.8, 0.1, 1)"></canvas>
+                
+                <button id="spinBtn" class="absolute w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-[#8ecae6] to-[#219ebc] text-white font-bold rounded-full candy-shadow border-4 border-white flex items-center justify-center text-xl md:text-2xl hover:scale-105 active:scale-95 transition-transform duration-150 z-20 focus:outline-none pointer-events-auto">
+                    SPIN
+                </button>
+            </div>
+        </main>
+
+
+        <section id="resultDisplay" class="w-full max-w-xl bg-white/80 backdrop-blur-md rounded-3xl p-6 border-2 border-white candy-shadow min-h-[140px] flex flex-col items-center justify-center transition-all duration-300 transform scale-100 opacity-100 pointer-events-auto">
+            <div id="resultText" class="text-xl md:text-2xl font-bold text-[#3d5a80] mb-2">
+                🎡 Spin the wheel to receive your positive affirmation!
+            </div>
+            <div id="psychologyText" class="text-sm md:text-base font-semibold text-[#83a3bc] tracking-wide max-w-md">
+                Every spin offers a small psychological anchor to help calm your mind.
+            </div>
+        </section>
+
+
+    </div>
+
+
+    <footer class="w-full text-center text-xs text-[#a0b8cc] z-10 mt-6">
+        Odyssey Oasis &copy; Perfecting Mindset with Delightful Waves
+    </footer>
+
+
+    <script>
+        // 50 Positive Mindset items with content and translated psychological effects
+        const mindsetData = [
+            { text: "Take 3 slow, deep breaths 🧘‍♂️", psych: "Physiological Relaxation (Relieves tight muscles & parasympathetic imbalance)" },
+            { text: "Drink a warm cup of water 💧", psych: "Physiological Relaxation (Relieves tight muscles & parasympathetic imbalance)" },
+            { text: "Drop your shoulders right now 🙆‍♂️", psych: "Physiological Relaxation (Relieves tight muscles & parasympathetic imbalance)" },
+            { text: "Look out the window for 1 min ☁️", psych: "Physiological Relaxation (Relieves tight muscles & parasympathetic imbalance)" },
+            { text: "Stretch your neck side to side 💫", psych: "Physiological Relaxation (Relieves tight muscles & parasympathetic imbalance)" },
+            { text: "Give yourself a gentle hug 🤗", psych: "Self-Soothed & Reset (Interrupts negative overthinking & rumination)" },
+            { text: "Smile at yourself in the mirror 😊", psych: "Self-Soothed & Reset (Interrupts negative overthinking & rumination)" },
+            { text: "Unclench your jaw right now ✨", psych: "Self-Soothed & Reset (Interrupts negative overthinking & rumination)" },
+            { text: "Listen to a favorite song 🎵", psych: "Self-Soothed & Reset (Interrupts negative overthinking & rumination)" },
+            { text: "Wash your face with cool water 🌊", psych: "Self-Soothed & Reset (Interrupts negative overthinking & rumination)" },
+            { text: "Do a 10-second full body stretch 🧘", psych: "Sensory Awakening (Brings you back to the present through movement & touch)" },
+            { text: "Write down one thing you achieved 📝", psych: "Sensory Awakening (Brings you back to the present through physical validation)" },
+            { text: "Step outside for a breath of air 🍃", psych: "Sensory Awakening (Brings you back to the present through pure air exchange)" },
+            { text: "Close your eyes for 30 seconds 💤", psych: "Sensory Awakening (Brings you back to the present by resting your vision)" },
+            { text: "Light a scented candle or incense 🕯️", psych: "Sensory Awakening (Brings you back to the present through comforting aroma)" },
+            { text: "Water a plant nearby if you have one 🪴", psych: "Positive Environmental Connection (Low-cost warmth from external interaction)" },
+            { text: "Pet an animal or look at cute pet pics 🐱", psych: "Positive Environmental Connection (Low-cost warmth from external interaction)" },
+            { text: "Eat a small, delicious snack 🍓", psych: "Positive Environmental Connection (Low-cost warmth from external interaction)" },
+            { text: "Message a friend just to say hi 👋", psych: "Positive Environmental Connection (Low-cost warmth from external interaction)" },
+            { text: "Put on your most comfy clothes 👕", psych: "Positive Environmental Connection (Low-cost warmth from external interaction)" },
+            { text: "Doodle something silly on paper 🎨", psych: "Separation & Acceptance (An antidote to peer anxiety and heavy expectations)" },
+            { text: "Tidy up just one small corner ✨", psych: "Separation & Acceptance (An antidote to peer anxiety and heavy expectations)" },
+            { text: "Let go of one worry for tonight 🌙", psych: "Separation & Acceptance (An antidote to peer anxiety and heavy expectations)" },
+            { text: "You are doing better than you think 💖", psych: "Separation & Acceptance (An antidote to peer anxiety and heavy expectations)" },
+            { text: "Your timeline is uniquely yours ⏳", psych: "Separation & Acceptance (An antidote to peer anxiety and heavy expectations)" },
+            { text: "It is okay to rest and do nothing 💤", psych: "Non-Judgmental Awareness (Allows yourself to rest, lowering high pressure)" },
+            { text: "Give yourself credit for trying 🌟", psych: "Non-Judgmental Awareness (Allows yourself to rest, lowering high pressure)" },
+            { text: "Everything will fall into place 🕊️", psych: "Non-Judgmental Awareness (Allows yourself to rest, lowering high pressure)" },
+            { text: "Feel the floor beneath your feet 👣", psych: "Non-Judgmental Awareness (Allows yourself to rest, lowering high pressure)" },
+            { text: "Take a sip of your favorite tea 🍵", psych: "Non-Judgmental Awareness (Allows yourself to rest, lowering high pressure)" },
+            { text: "Recall a happy memory from childhood 🎈", psych: "Safe Haven Technique (Revisiting inner peace or lifting life's heavy burdens)" },
+            { text: "Allow yourself to feel tired 🛌", psych: "Safe Haven Technique (Revisiting inner peace or lifting life's heavy burdens)" },
+            { text: "You don't have to figure it all out 🗺️", psych: "Safe Haven Technique (Revisiting inner peace or lifting life's heavy burdens)" },
+            { text: "Say 'I am doing my best' out loud 🗣️", psych: "Safe Haven Technique (Revisiting inner peace or lifting life's heavy burdens)" },
+            { text: "Look at something green nearby 🌿", psych: "Safe Haven Technique (Revisiting inner peace or lifting life's heavy burdens)" },
+            { text: "Listen to the ambient room sounds 🎧", psych: "Mindful Grounding (Interrupts panic or stress through macro-awareness)" },
+            { text: "Softly massage your temples 💆‍♂️", psych: "Mindful Grounding (Interrupts panic or stress through macro-awareness)" },
+            { text: "Shake out your hands and wrists 🙌", psych: "Mindful Grounding (Interrupts panic or stress through macro-awareness)" },
+            { text: "Open a window to let fresh air in 🪟", psych: "Mindful Grounding (Interrupts panic or stress through macro-awareness)" },
+            { text: "Visualize a peaceful beach 🏖️", psych: "Mindful Grounding (Interrupts panic or stress through macro-awareness)" },
+            { text: "Give your eyes a screen break 👀", psych: "Establishing Self-Boundaries (Reduces digital overload and cognitive anxiety)" },
+            { text: "Remind yourself: this too shall pass 🌊", psych: "Establishing Self-Boundaries (Reduces digital overload and cognitive anxiety)" },
+            { text: "One small step at a time 🐾", psych: "Establishing Self-Boundaries (Reduces digital overload and cognitive anxiety)" },
+            { text: "You are worthy of love and rest ❤️", psych: "Establishing Self-Boundaries (Reduces digital overload and cognitive anxiety)" },
+            { text: "It's okay to say no to things 🛑", psych: "Establishing Self-Boundaries (Reduces digital overload and cognitive anxiety)" },
+            { text: "Be proud of surviving today 🎖️", psych: "Ultimate Validation (Gentle coronation for completing today's journey of surviving)" },
+            { text: "Hug a soft pillow or blanket 🧸", psych: "Ultimate Validation (Gentle coronation for completing today's journey of surviving)" },
+            { text: "Focus only on the present minute ⏱️", psych: "Ultimate Validation (Gentle coronation for completing today's journey of surviving)" },
+            { text: "Send good vibes to someone else 💫", psych: "Ultimate Validation (Gentle coronation for completing today's journey of surviving)" },
+            { text: "You belong here in this moment 🌌", psych: "Ultimate Validation (Gentle coronation for completing today's journey of surviving)" }
+        ];
+
+
+        // Web Audio API Synthesizer Setup (No external assets required!)
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+        }
+
+
+        function playPopSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.08);
+
+
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.08);
+
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+
+        function playTickSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+
+            // 参考 Candy Crush 风格：调高音调（800Hz-1000Hz），使用更活泼开朗的正弦波
+            osc.type = 'sine';
+            const baseFreq = 850 + Math.random() * 150; // 形成清脆高频的糖果碰撞感
+            osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+
+
+            // 极速衰减成极其短暂的爆破颗粒音，轻盈愉快不刺耳
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.02);
+        }
+
+
+        function playWinSound() {
+            initAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                gain.gain.setValueAtTime(0.2, now + index * 0.08);
+                gain.gain.linearRampToValueAtTime(0, now + index * 0.08 + 0.2);
+                osc.start(now + index * 0.08);
+                osc.stop(now + index * 0.08 + 0.2);
+            });
+        }
+
+
+        // --- Canvas Roulette Wheel Mechanics ---
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultText = document.getElementById('resultText');
+        const psychologyText = document.getElementById('psychologyText');
+        const totalSegments = mindsetData.length;
+        const segmentAngle = (2 * Math.PI) / totalSegments;
+
+
+        // Custom palette matching Candy Crush soft pastel / Morandi tones
+        const colors = [
+            '#b5e2fa', '#edafb8', '#f7ede2', '#f5cac3', '#fbc4ab',
+            '#ffdab9', '#e2ece9', '#dfe7fd', '#cddafd', '#e8e8e4'
+        ];
+
+
+        // 重新定义绘制方法
+        function drawWheel() {
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = center - 10;
+            ctx.clearRect(0, 0, size, size);
+
+
+            for (let i = 0; i < totalSegments; i++) {
+                const startAngle = i * segmentAngle - Math.PI / 2;
+                const endAngle = startAngle + segmentAngle;
+
+
+                // Alternate beautifully through color blocks
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fill();
+
+
+                // Segment thin border line
+                ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+
+                // Render textual contents
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + segmentAngle / 2);
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = "#4a6b82";
+                
+                // Adjust text size depending on string constraints dynamically
+                ctx.font = "bold 8px 'Fredoka', sans-serif";
+                
+                // Truncate cleanly if overflowing wheel radius safely
+                let text = mindsetData[i].text;
+                if(text.length > 28) text = text.substring(0,25) + "...";
+                ctx.fillText(text, radius - 15, 0);
+                ctx.restore();
+            }
+        }
+        drawWheel();
+
+
+        // Spin Handler Variables
+        let isSpinning = false;
+        let currentRotation = 0;
+
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            initAudio();
+            isSpinning = true;
+            spinBtn.disabled = true;
+
+
+            // Target randomized stop over 3 seconds framework
+            const spinDuration = 3000;
+            const startTime = performance.now();
+            
+            // Randomly select sector landing spot configuration
+            const targetIndex = Math.floor(Math.random() * totalSegments);
+            // Calculate final rotation position to match upper pointing element vector orientation cleanly
+            const targetAngle = (2 * Math.PI) - (targetIndex * segmentAngle) - (segmentAngle / 2);
+            const extraSpins = (4 + Math.floor(Math.random() * 3)) * 2 * Math.PI; 
+            const finalRotation = currentRotation + extraSpins + (targetAngle - (currentRotation % (2 * Math.PI)));
+
+
+            const startRotation = currentRotation;
+            let lastTickSegment = -1;
+
+
+            function animateSpin(currentTime) {
+                const elapsed = currentTime - startTime;
+                if (elapsed >= spinDuration) {
+                    currentRotation = finalRotation;
+                    canvas.style.transform = `rotate(${currentRotation}rad)`;
+                    
+                    // Final Delivery
+                    resultText.innerHTML = `🌟 "${mindsetData[targetIndex].text}"`;
+                    psychologyText.innerHTML = mindsetData[targetIndex].psych;
+                    playWinSound();
+                    
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    return;
+                }
+
+
+                // Cubic Easing Out formulation to scale deceleration smoothly over Exactly 3 seconds
+                const t = elapsed / spinDuration;
+                const easeOut = 1 - Math.pow(1 - t, 3); 
+                currentRotation = startRotation + (finalRotation - startRotation) * easeOut;
+                canvas.style.transform = `rotate(${currentRotation}rad)`;
+
+
+                // Dynamic Audio ticking logic aligned to boundaries traversing segments
+                const normalizedCurrentAngle = (currentRotation % (2 * Math.PI));
+                const activeSegmentIdx = Math.floor(((2 * Math.PI - normalizedCurrentAngle) % (2 * Math.PI)) / segmentAngle);
+                if (activeSegmentIdx !== lastTickSegment) {
+                    playTickSound();
+                    lastTickSegment = activeSegmentIdx;
+                }
+
+
+                requestAnimationFrame(animateSpin);
+            }
+            requestAnimationFrame(animateSpin);
+        });
+
+
+        // --- Persistent Interactive Floating Bubble Mechanics ---
+        const bubbleContainer = document.getElementById('bubble-container');
+        const totalBubbles = 20;
+        let bubblesArray = [];
+
+
+        class HealingBubble {
+            constructor() {
+                this.dom = document.createElement('div');
+                this.dom.className = 'bubble font-bold text-center';
+                
+                // Cute random emojis locked inside bubbles occasionally
+                const bubbleEmojis = ['✨', '🎈', '☁️', '🌸', '💫', '🧸', '🌈', '🍓', '🍀', '🐾'];
+                this.dom.innerText = bubbleEmojis[Math.floor(Math.random() * bubbleEmojis.length)];
+                
+                this.reset();
+                // Random spawn positions seamlessly covering full range initial viewport safely
+                this.y = Math.random() * window.innerHeight;
+                this.x = Math.random() * window.innerWidth;
+                
+                bubbleContainer.appendChild(this.dom);
+                
+                // Interactive Clicking logic mapping explosion mechanics seamlessly
+                this.dom.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    playPopSound();
+                    createExplosionStars(this.x + this.size/2, this.y + this.size/2);
+                    this.reset(); // Re-surface instantly tracking endless simulation
+                });
+            }
+
+
+            reset() {
+                this.size = Math.random() * 25 + 45; // 45px to 70px scale spectrum
+                this.dom.style.width = `${this.size}px`;
+                this.dom.style.height = `${this.size}px`;
+                this.dom.style.fontSize = `${this.size * 0.4}px`;
+                this.x = Math.random() * (window.innerWidth - this.size);
+                this.y = window.innerHeight + this.size + Math.random() * 100;
+                this.speed = Math.random() * 0.6 + 0.4; // Soft upward drifting vector scaling
+                this.wobbleSpeed = Math.random() * 0.02 + 0.01;
+                this.wobbleRange = Math.random() * 2 + 1;
+                this.wobbleCount = Math.random() * 100;
+            }
+
+
+            update() {
+                this.y -= this.speed;
+                this.wobbleCount += this.wobbleSpeed;
+                this.x += Math.sin(this.wobbleCount) * 0.3;
+
+
+                // Recycling constraint loops once bubble drifts out of screen boundary cleanly
+                if (this.y < -this.size) {
+                    this.reset();
+                }
+
+
+                this.dom.style.left = `${this.x}px`;
+                this.dom.style.top = `${this.y}px`;
+            }
+        }
+
+
+        // Spawn Stars Burst Engine upon popping bubbles
+        function createExplosionStars(centerX, centerY) {
+            const starCount = 8;
+            for(let i=0; i<starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star text-xl';
+                star.innerHTML = '★';
+                
+                const angle = (i * (360 / starCount)) * Math.PI / 180;
+                const distance = Math.random() * 40 + 40;
+                const mx = Math.cos(angle) * distance;
+                const my = Math.sin(angle) * distance;
+                
+                star.style.setProperty('--mx', `${mx}px`);
+                star.style.setProperty('--my', `${my}px`);
+                star.style.left = `${centerX}px`;
+                star.style.top = `${centerY}px`;
+                
+                bubbleContainer.appendChild(star);
+                setTimeout(() => star.remove(), 600);
+            }
+        }
+
+
+        // Initialize loops
+        function initBubbles() {
+            for (let i = 0; i < totalBubbles; i++) {
+                bubblesArray.push(new HealingBubble());
+            }
+        }
+
+
+        function animationLoop() {
+            bubblesArray.forEach(bubble => bubble.update());
+            requestAnimationFrame(animationLoop);
+        }
+
+
+        // Responsive handling to prevent clipping
+        window.addEventListener('resize', () => {
+            bubblesArray.forEach(bubble => {
+                if (bubble.x > window.innerWidth) bubble.reset();
+            });
+        });
+
+
+        // Fire on launch
+        initBubbles();
+        animationLoop();
+    </script>
+</body>
+</html>
